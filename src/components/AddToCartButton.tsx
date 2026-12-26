@@ -1,9 +1,10 @@
+import { showCartToast } from "./showCartToast"
 import type { ProductCardData } from "../types"
 import { useCartStore } from "../hooks/useCartStore"
 
 type AddToCartButtonProps = {
     product: ProductCardData
-    onAdd: (id: number) => void
+    onAdd: (id: number) => boolean
 }
 
 export default function AddToCartButton({
@@ -23,7 +24,9 @@ export default function AddToCartButton({
             disabled={!canAdd}
             aria-label={product.name + ": " + buttonText}
             onClick={function () {
-                onAdd(product.id)
+                if (onAdd(product.id)) {
+                    showCartToast("به سبد خرید اضافه شد")
+                }
             }}
         >
             <span aria-hidden="true">+</span>
