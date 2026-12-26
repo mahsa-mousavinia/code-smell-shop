@@ -1,9 +1,9 @@
 import { useEffect } from "react"
 import { Fireworks } from "fireworks-js"
+import { firstOrderOffer } from "../cart/firstOrderOffer"
 
 export default function DiscountCard() {
-    const giftAmount = 100000
-    const minimumOrderAmount = 400000
+    const { amount: giftAmount, minimum: minimumOrderAmount, code } = firstOrderOffer
     useEffect(function () {
         const details = document.querySelector<HTMLDetailsElement>("#discount-details")
         const layer = document.querySelector<HTMLDivElement>("#discount-fireworks")
@@ -47,7 +47,7 @@ export default function DiscountCard() {
                     دریافت کد تخفیف
                 </summary>
                 <p className="promo-card__code" id="first-order-discount">
-                    کد تخفیف:{" "}<code dir="ltr">SMELL100</code>
+                    کد تخفیف:{" "}<code dir="ltr">{code}</code>
                 </p>
             </details>
             <img

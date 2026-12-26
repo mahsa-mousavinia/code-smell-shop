@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import type { Cart } from "../types"
 import { addToCart, decreaseFromCart, removeFromCart } from "../cart/cartRules"
-import { loadCart, saveCart, watchCart, withCartLock } from "../storage/cartStorage"
+import { hasPreviousOrder, loadCart, recordOrder, saveCart, watchCart, withCartLock } from "../storage/cartStorage"
 
 type CartState = {
     cart: Cart
@@ -9,7 +9,8 @@ type CartState = {
     add: (id: number, stockQuantity: number) => Promise<boolean>
     decrease: (id: number) => Promise<boolean>
     remove: (id: number) => Promise<boolean>
-    clear: () => Promise<boolean>
+    hasOrdered: boolean
+    completeOrder: (expected: Cart, discounted: boolean) => Promise<boolean>
     toggle: () => void
     closeCart: () => void
 }
@@ -27,6 +28,7 @@ export const useCartStore = create<CartState>()(function (set, get) {
 
     return {
         cart: loadCart(),
+        hasOrdered: hasPreviousOrder(),
         cartOpen: false,
         add: function (id, stockQuantity) {
             return updateCart((cart) => {
@@ -41,14 +43,19 @@ export const useCartStore = create<CartState>()(function (set, get) {
         remove: function (id) {
             return updateCart((cart) => cart[String(id)] ? removeFromCart(cart, id) : cart)
         },
-        clear: async function () {
-            const expected = get().cart
-            // Do not clear items changed by another tab after checkout validation.
-            const cleared = await updateCart((cart) =>
-                JSON.stringify(cart) === JSON.stringify(expected) ? {} : cart
-            )
-            if (cleared) set({ cartOpen: false })
-            return cleared
+        completeOrder: function (expected, discounted) {
+            return withCartLock(() => {
+                const cart = loadCart()
+                const hasOrdered = hasPreviousOrder()
+                if ((discounted && hasOrdered) || JSON.stringify(cart) !== JSON.stringify(expected)) {
+                    set({ cart, hasOrdered })
+                    return false
+                }
+                saveCart({})
+                recordOrder()
+                set({ cart: {}, cartOpen: false, hasOrdered: true })
+                return true
+            })
         },
         closeCart: function () {
             if (get().cartOpen) set({ cartOpen: false })
@@ -65,7 +72,7 @@ export const useCartStore = create<CartState>()(function (set, get) {
 
 export function syncCartTabs() {
     function refresh() {
-        useCartStore.setState({ cart: loadCart() })
+        useCartStore.setState({ cart: loadCart(), hasOrdered: hasPreviousOrder() })
     }
     const unsubscribe = watchCart(refresh)
     refresh()

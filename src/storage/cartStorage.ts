@@ -1,7 +1,25 @@
 import type { Cart } from "../types"
 
 const cartKey = "code-smell-shopping-cart"
+const orderKey = "code-smell-has-ordered"
 let memoryCart: Cart | undefined
+let orderedInMemory = false
+
+export function hasPreviousOrder(): boolean {
+    try {
+        return orderedInMemory || localStorage.getItem(orderKey) === "true"
+    } catch {
+        return orderedInMemory
+    }
+}
+
+export function recordOrder(): void {
+    try {
+        localStorage.setItem(orderKey, "true")
+    } catch {
+        orderedInMemory = true
+    }
+}
 
 function isCart(value: unknown): value is Cart {
     if (
@@ -40,7 +58,7 @@ export function loadCart(): Cart {
 
 export function watchCart(refresh: () => void) {
     function onStorage(event: StorageEvent) {
-        if (event.key === cartKey || event.key === null) refresh()
+        if (event.key === cartKey || event.key === orderKey || event.key === null) refresh()
     }
 
     window.addEventListener("storage", onStorage)

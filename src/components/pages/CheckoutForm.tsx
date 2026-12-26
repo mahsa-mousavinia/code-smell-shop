@@ -1,10 +1,21 @@
 import { useRef, useState, type SubmitEvent } from "react"
+import { getFirstOrderDiscount } from "../../cart/firstOrderOffer"
+import { useCartStore } from "../../hooks/useCartStore"
 
 type CheckoutFormProps = {
-    onComplete: () => void
+    subtotal: number
+    onComplete: (discount: number) => Promise<void>
+    orderError: string
 }
 
-export default function CheckoutForm({ onComplete }: CheckoutFormProps) {
+export default function CheckoutForm({ subtotal, onComplete, orderError }: CheckoutFormProps) {
+    const hasOrdered = useCartStore((store) => store.hasOrdered)
+    const [code, setCode] = useState("")
+    const [checked, setChecked] = useState(false)
+    const { amount, error } = checked
+        ? getFirstOrderDiscount(code, subtotal, hasOrdered)
+        : { amount: 0, error: "" }
+    const codeRef = useRef<HTMLInputElement>(null)
     const [name, setName] = useState("")
     const [mobile, setMobile] = useState("")
     const [address, setAddress] = useState("")
@@ -26,8 +37,11 @@ export default function CheckoutForm({ onComplete }: CheckoutFormProps) {
             mobileRef.current?.focus()
         } else if (addressError) {
             addressRef.current?.focus()
+        } else if (code.trim() && (!checked || error)) {
+            setChecked(true)
+            codeRef.current?.focus()
         } else {
-            onComplete()
+            void onComplete(amount)
         }
     }
 
@@ -57,6 +71,50 @@ export default function CheckoutForm({ onComplete }: CheckoutFormProps) {
                 aria-describedby={submitted && addressError ? "checkout-address-error" : undefined}
             />
             {submitted && addressError && <p className="checkout-error" id="checkout-address-error">{addressError}</p>}
+            <label htmlFor="checkout-code">کد تخفیف (اختیاری)</label>
+            <div className="checkout-code">
+                <input
+                    id="checkout-code" ref={codeRef} dir="ltr" autoComplete="off"
+                    value={code} readOnly={amount > 0} aria-invalid={Boolean(error)}
+                    aria-describedby="checkout-feedback"
+                    onChange={(event) => {
+                        setCode(event.target.value)
+                        setChecked(false)
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                            event.preventDefault()
+                            if (code.trim()) setChecked(true)
+                        }
+                    }}
+                />
+                <button
+                    className="button button--secondary button--route" type="button"
+                    disabled={!code.trim()}
+                    onClick={() => {
+                        if (checked) {
+                            setCode("")
+                            setChecked(false)
+                            codeRef.current?.focus()
+                        } else {
+                            setChecked(true)
+                        }
+                    }}
+                >
+                    {checked ? "حذف کد" : "اعمال کد"}
+                </button>
+            </div>
+            <p id="checkout-feedback" role="status" className={error ? "checkout-error" : undefined}>
+                {error || (amount > 0 ? "کد تخفیف اعمال شد." : "")}
+            </p>
+            <div className="checkout-summary">
+                <p>جمع کالاها <span>{subtotal.toLocaleString("fa-IR")} تومان</span></p>
+                {amount > 0 && (
+                    <p>تخفیف خرید اول <span>{amount.toLocaleString("fa-IR")} تومان</span></p>
+                )}
+                <strong>مبلغ قابل پرداخت <span>{(subtotal - amount).toLocaleString("fa-IR")} تومان</span></strong>
+            </div>
+            {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
             <button className="button button--primary button--route" type="submit">ارسال سفارش</button>
         </form>
     )
