@@ -1,6 +1,7 @@
 import type { Cart } from "../types"
 
 const cartKey = "code-smell-shopping-cart"
+let memoryCart: Cart | undefined
 
 function isCart(value: unknown): value is Cart {
     if (
@@ -21,6 +22,7 @@ function isCart(value: unknown): value is Cart {
 }
 
 export function loadCart(): Cart {
+    if (memoryCart) return memoryCart
     try {
         const value: unknown = JSON.parse(
             localStorage.getItem(cartKey) ?? "{}"
@@ -36,11 +38,33 @@ export function loadCart(): Cart {
     }
 }
 
-export function saveCart(cart: Cart): boolean {
+export function watchCart(refresh: () => void) {
+    function onStorage(event: StorageEvent) {
+        if (event.key === cartKey || event.key === null) refresh()
+    }
+
+    window.addEventListener("storage", onStorage)
+    window.addEventListener("pageshow", refresh)
+    return () => {
+        window.removeEventListener("storage", onStorage)
+        window.removeEventListener("pageshow", refresh)
+    }
+}
+
+export async function withCartLock(update: () => boolean): Promise<boolean> {
+    if (!navigator.locks) return update()
+    return navigator.locks.request(cartKey, update)
+}
+
+export function saveCart(cart: Cart): void {
+    if (memoryCart) {
+        memoryCart = cart
+        return
+    }
     try {
         localStorage.setItem(cartKey, JSON.stringify(cart))
-        return true
     } catch {
-        return false
+        // Keep subsequent edits in this tab if browser storage is unavailable.
+        memoryCart = cart
     }
 }

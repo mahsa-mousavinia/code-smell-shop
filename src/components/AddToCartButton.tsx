@@ -5,7 +5,7 @@ import { useCartStore } from "../hooks/useCartStore"
 
 type AddToCartButtonProps = {
     product: ProductCardData
-    onAdd: (id: number) => boolean
+    onAdd: (id: number) => Promise<boolean>
 }
 
 export default function AddToCartButton({
@@ -26,8 +26,8 @@ export default function AddToCartButton({
             type="button"
             disabled={!canAdd}
             aria-label={product.name + ": " + buttonText}
-            onClick={function () {
-                if (onAdd(product.id)) {
+            onClick={async function () {
+                if (await onAdd(product.id)) {
                     showCartToast("به سبد خرید اضافه شد")
                 }
             }}

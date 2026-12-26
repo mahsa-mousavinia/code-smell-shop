@@ -14,12 +14,12 @@ export default function CheckoutPage() {
     const rows = data ? cartRows(cart, data.products, data.offers) : []
     const blocked = data && hasStockIssue(rows, data.stock.items)
 
-    function finishOrder(): void {
+    async function finishOrder(): Promise<void> {
         if (data) {
             const store = useCartStore.getState()
             const currentRows = cartRows(store.cart, data.products, data.offers)
             if (currentRows.length > 0 && !hasStockIssue(currentRows, data.stock.items)) {
-                store.clear()
+                if (!(await store.clear())) return
                 void navigate({ to: "/", replace: true, state: { orderSubmitted: true } })
             }
         }

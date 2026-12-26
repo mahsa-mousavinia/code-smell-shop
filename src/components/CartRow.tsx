@@ -55,9 +55,10 @@ export default function CartRow({ row, stockQuantity }: CartRowProps) {
                 className="button button--secondary cart-row__remove"
                 type="button"
                 aria-label={"حذف از سبد خرید: " + row.name}
-                onClick={() => {
-                    remove(row.id)
-                    showCartToast("از سبد خرید حذف شد")
+                onClick={async () => {
+                    if (await remove(row.id)) {
+                        showCartToast("از سبد خرید حذف شد")
+                    }
                 }}
             >
                 <TrashIcon />

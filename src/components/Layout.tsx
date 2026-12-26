@@ -1,10 +1,13 @@
 import { Link, Outlet, useMatch } from "@tanstack/react-router"
+import { useEffect } from "react"
+import { syncCartTabs } from "../hooks/useCartStore"
 import { Toaster } from "react-hot-toast"
 import { CatalogContext, useLoadCatalog } from "../hooks/useCatalog"
 import { useThemeStore } from "../hooks/useThemeStore"
 import Header from "./Header"
 
 export default function Layout() {
+    useEffect(syncCartTabs, [])
     const theme = useThemeStore((state) => state.theme)
     const catalog = useLoadCatalog()
     const home = useMatch({ from: "/", shouldThrow: false })
