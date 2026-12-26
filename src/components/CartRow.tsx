@@ -1,6 +1,7 @@
 import type { CartRowData } from "../types"
 import { useCartStore } from "../hooks/useCartStore"
 import Price from "./Price"
+import { showCartToast } from "./showCartToast"
 
 type CartRowProps = {
     row: CartRowData
@@ -51,7 +52,10 @@ export default function CartRow({ row, stockQuantity }: CartRowProps) {
                 className="button button--secondary cart-row__remove"
                 type="button"
                 aria-label={"حذف از سبد خرید: " + row.name}
-                onClick={() => remove(row.id)}
+                onClick={() => {
+                    remove(row.id)
+                    showCartToast("از سبد خرید حذف شد")
+                }}
             >
                 <img src="svg/trash.svg" alt="" width={18} height={18} />
             </button>
