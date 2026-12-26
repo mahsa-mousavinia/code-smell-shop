@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
+import { Toaster } from "react-hot-toast"
 import { CatalogContext, useLoadCatalog } from "../hooks/useCatalog"
 import { useThemeStore } from "../hooks/useThemeStore"
 import Header from "./Header"
@@ -35,6 +36,15 @@ export default function Layout() {
                 </Link>
                 {data && <Header data={data} catalogControls={catalogControls} />}
                 <Outlet />
+                <Toaster
+                    toastOptions={{
+                        style: {
+                            direction: "rtl",
+                            background: "var(--color-surface)",
+                            color: "var(--color-text)"
+                        }
+                    }}
+                />
             </div>
         </CatalogContext.Provider>
     )
