@@ -26,7 +26,7 @@ function closeMobileMenu(event: MouseEvent<HTMLDetailsElement>): void {
 
 export default function Header({ data, catalogControls }: HeaderProps) {
     const { categories, shop } = data
-    const { categoryId, onPick } = catalogControls
+    const { categoryId } = catalogControls
     const mobileMenu = useRef<HTMLDetailsElement>(null)
     const href = useLocation({ select: (location) => location.href })
     const closeCart = useCartStore((store) => store.closeCart)
@@ -67,16 +67,14 @@ export default function Header({ data, catalogControls }: HeaderProps) {
     const navigationProps = {
         categories,
         menu: shop.menu,
-        categoryId,
-        onPick,
-        onQuery: catalogControls.onQuery
+        categoryId
     }
 
     return (
         <header className="site-header">
             <Announcement notice={shop.notice} />
             <div className="site-header__bar container" id="header-bar">
-                <Link className="brand" to="/" hash="top" onClick={() => catalogControls.onQuery("")}>
+                <Link className="brand" to="/" hash="top">
                     <BrandLogo />
                     <span className="brand__text" id="brand-text">
                         <strong className="brand__name">

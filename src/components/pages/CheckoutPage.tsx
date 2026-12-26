@@ -8,7 +8,7 @@ import "./CheckoutPage.css"
 
 export default function CheckoutPage() {
     const navigate = useNavigate()
-    const { state, retry, catalogControls } = useCatalog()
+    const { state, retry } = useCatalog()
     const cart = useCartStore((store) => store.cart)
     const data = state.status === "success" ? state.data : null
     const rows = data ? cartRows(cart, data.products, data.offers) : []
@@ -34,7 +34,6 @@ export default function CheckoutPage() {
                     <div className="checkout-form info-card">
                         <p>سبد خرید شما خالی است.</p>
                         <Link className="button button--secondary button--route" to="/"
-                            onClick={() => catalogControls.onQuery("")}
                         >
                             بازگشت به فروشگاه
                         </Link>

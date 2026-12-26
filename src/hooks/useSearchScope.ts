@@ -6,26 +6,32 @@ export function useSearchScope() {
     const listing = useMatch({ from: "/plp/$carouselId", shouldThrow: false })
     const results = listing?.params.carouselId === "search-results" ? listing.search : null
     const navigate = useNavigate()
-    const categoryId = results ? results.cat : catalogControls.categoryId
+    const { categoryId, query } = catalogControls
     const category = state.status === "success"
         ? state.data.categories.find((item) => item.id === categoryId)
         : undefined
-    const query = results ? results.q ?? "" : catalogControls.query
 
     function onQuery(value: string) {
-        if (results) catalogControls.onPick(category?.id ?? null)
-        catalogControls.onQuery(value)
-        if (results && !value.trim()) void navigate({ to: "/" })
+        void navigate({
+            to: "/",
+            search: {
+                ...(value ? { q: value } : {}),
+                ...(category ? { cat: category.id } : {})
+            },
+            replace: !results && Boolean(query),
+            resetScroll: false
+        })
     }
 
     function clearCategory() {
-        catalogControls.onPick(null)
         if (results) {
             void navigate({
                 to: "/plp/$carouselId",
                 params: { carouselId: "search-results" },
                 search: { q: query, sort: results.sort }
             })
+        } else {
+            void navigate({ to: "/", search: query ? { q: query } : {} })
         }
     }
 

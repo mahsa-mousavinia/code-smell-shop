@@ -4,12 +4,10 @@ import type { Category } from "../types"
 
 type CategoryCardProps = {
     category: Category
-    onPick: (id: number) => void
 }
 
 export default function CategoryCard({
-    category,
-    onPick
+    category
 }: CategoryCardProps) {
     return (
         <li
@@ -19,9 +17,7 @@ export default function CategoryCard({
             <SectionLink
                 className="category-card__link"
                 href="#products"
-                onClick={function () {
-                    onPick(category.id)
-                }}
+                categoryId={category.id}
             >
                 <span
                     className="category-card__icon category-visual"

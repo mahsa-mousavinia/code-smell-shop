@@ -6,10 +6,9 @@ import DiscountCard from "./DiscountCard"
 type PromosProps = {
     home: Home
     categories: Category[]
-    onPick: (id: number | null) => void
 }
 
-export default function Promos({ home, categories, onPick }: PromosProps) {
+export default function Promos({ home, categories }: PromosProps) {
     const sideCategory = categories.find(function (category) {
         return "#" + category.slug === home.side.cta.href
     })
@@ -36,7 +35,6 @@ export default function Promos({ home, categories, onPick }: PromosProps) {
                                 key={promo.href}
                                 promo={promo}
                                 categories={categories}
-                                onPick={onPick}
                             />
                         )
                     })}
@@ -52,9 +50,7 @@ export default function Promos({ home, categories, onPick }: PromosProps) {
                         <SectionLink
                             className="button button--primary"
                             href={sideCategory ? "#products" : home.side.cta.href}
-                            onClick={function () {
-                                onPick(sideCategory ? sideCategory.id : null)
-                            }}
+                            categoryId={sideCategory?.id ?? null}
                         >
                             {home.side.cta.label}
                         </SectionLink>

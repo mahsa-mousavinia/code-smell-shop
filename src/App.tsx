@@ -21,14 +21,19 @@ const rootRoute = createRootRoute({
 const homeRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
+    validateSearch: readHomeSearch,
     component: HomePage
 })
 
-function readListingSearch(params: Record<string, unknown>): ListingSearch {
-    const search: ListingSearch = { sort: params.sort === "price" ? "price" : "default" }
+function readHomeSearch(params: Record<string, unknown>): Pick<ListingSearch, "q" | "cat"> {
+    const search: Pick<ListingSearch, "q" | "cat"> = {}
     if (typeof params.q === "string" || typeof params.q === "number") search.q = String(params.q)
-    if (typeof params.cat === "number") search.cat = params.cat
+    if (typeof params.cat === "number" && Number.isSafeInteger(params.cat)) search.cat = params.cat
     return search
+}
+
+function readListingSearch(params: Record<string, unknown>): ListingSearch {
+    return { ...readHomeSearch(params), sort: params.sort === "price" ? "price" : "default" }
 }
 
 const plpRoute = createRoute({

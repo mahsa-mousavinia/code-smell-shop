@@ -52,8 +52,6 @@ export function getPageData(
     catalogControls: {
         categoryId: number | null
         query: string
-        onPick: (id: number | null) => void
-        onQuery: (value: string) => void
     }
 ) {
     const { categoryId, query } = catalogControls

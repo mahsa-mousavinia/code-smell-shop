@@ -1,5 +1,4 @@
-import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
+import { Link, Outlet, useMatch } from "@tanstack/react-router"
 import { Toaster } from "react-hot-toast"
 import { CatalogContext, useLoadCatalog } from "../hooks/useCatalog"
 import { useThemeStore } from "../hooks/useThemeStore"
@@ -8,19 +7,10 @@ import Header from "./Header"
 export default function Layout() {
     const theme = useThemeStore((state) => state.theme)
     const catalog = useLoadCatalog()
-    const [categoryId, setCategoryId] = useState<number | null>(null)
-    const [query, setQuery] = useState("")
-    const navigate = useNavigate()
-    const pathname = useLocation({ select: (location) => location.pathname })
-
-    function onQuery(value: string): void {
-        setQuery(value)
-        if (value.trim() && pathname !== "/") {
-            void navigate({ to: "/" })
-        }
-    }
-
-    const catalogControls = { categoryId, query, onPick: setCategoryId, onQuery }
+    const home = useMatch({ from: "/", shouldThrow: false })
+    const listing = useMatch({ from: "/plp/$carouselId", shouldThrow: false })
+    const search = listing?.params.carouselId === "search-results" ? listing.search : home?.search
+    const catalogControls = { categoryId: search?.cat ?? null, query: search?.q ?? "" }
     const data = catalog.state.status === "success" ? catalog.state.data : null
 
     return (
@@ -29,6 +19,7 @@ export default function Layout() {
                 <Link
                     className="skip-link"
                     to="."
+                    search={true}
                     hash="main-content"
                     onClick={() => document.getElementById("main-content")?.focus()}
                 >

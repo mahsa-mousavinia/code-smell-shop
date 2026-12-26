@@ -5,8 +5,6 @@ import { loadShopData, getLoadErrorMessage } from "../api/loadShopData"
 export type CatalogControls = {
     categoryId: number | null
     query: string
-    onPick: (id: number | null) => void
-    onQuery: (value: string) => void
 }
 
 type CatalogContextValue = {

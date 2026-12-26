@@ -6,14 +6,12 @@ type FooterLinksProps = {
     title: string
     headingId: string
     entries: (Link & { categoryId?: number })[]
-    onPick?: (id: number) => void
 }
 
 export default function FooterLinks({
     title,
     headingId,
-    entries,
-    onPick
+    entries
 }: FooterLinksProps) {
     return (
         <nav className="footer-column" aria-labelledby={headingId}>
@@ -27,11 +25,7 @@ export default function FooterLinks({
                             <SectionLink
                                 className="footer-link"
                                 href={entry.href}
-                                onClick={function () {
-                                    if (entry.categoryId !== undefined && onPick) {
-                                        onPick(entry.categoryId)
-                                    }
-                                }}
+                                categoryId={entry.categoryId}
                             >
                                 <CaretLeftIcon className="footer-link__icon" size={13} />
                                 {entry.label}

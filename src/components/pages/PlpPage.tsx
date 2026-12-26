@@ -14,7 +14,7 @@ export default function PlpPage() {
     const { carouselId } = useParams({ from: "/plp/$carouselId" })
     const search = useSearch({ from: "/plp/$carouselId" })
     const isSearch = carouselId === "search-results"
-    const { state, retry, catalogControls } = useCatalog()
+    const { state, retry } = useCatalog()
     const carousel = state.status === "success" ? (isSearch
         ? getSearchCarousels(state.data, search.q ?? "", search.cat ?? null)[0] ?? null
         : getCarouselById(state.data, carouselId)) : null
@@ -49,7 +49,7 @@ export default function PlpPage() {
                             </Link>
                         </nav>
                     )}
-                    <Link className={sortButton} to="/" onClick={() => catalogControls.onQuery("")}>
+                    <Link className={sortButton} to="/">
                         بازگشت به صفحه ی اصلی
                     </Link>
                 </header>

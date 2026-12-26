@@ -7,7 +7,6 @@ import FooterHours from "./FooterHours"
 type FooterProps = {
     categories: Category[]
     shop: Shop
-    onPick: (id: number) => void
 }
 
 const helpLinks: Link[] = [
@@ -18,8 +17,7 @@ const helpLinks: Link[] = [
 
 export default function Footer({
     categories,
-    shop,
-    onPick
+    shop
 }: FooterProps) {
     const categoryLinks = categories.map(function (category) {
         return {
@@ -38,7 +36,6 @@ export default function Footer({
                     title="دسته‌بندی کالاها"
                     headingId="footer-categories-title"
                     entries={categoryLinks}
-                    onPick={onPick}
                 />
                 <FooterLinks
                     title="راهنمای خرید"

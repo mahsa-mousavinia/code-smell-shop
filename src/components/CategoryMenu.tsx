@@ -6,14 +6,12 @@ import CategoryMenuItem from "./CategoryMenuItem"
 type CategoryMenuProps = {
     categories: Category[]
     categoryId: number | null
-    onPick: (id: number | null) => void
     isMobile?: boolean
 }
 
 export default function CategoryMenu({
     categories,
     categoryId,
-    onPick,
     isMobile = false
 }: CategoryMenuProps) {
     const title = (
@@ -31,7 +29,6 @@ export default function CategoryMenu({
                         key={category.id}
                         category={category}
                         isActive={categoryId === category.id}
-                        onPick={onPick}
                     />
                 )
             })}
