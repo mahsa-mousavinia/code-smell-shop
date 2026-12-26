@@ -1,3 +1,4 @@
+import PlusIcon from "./icons/PlusIcon"
 import { showCartToast } from "./showCartToast"
 import type { ProductCardData } from "../types"
 import { useCartStore } from "../hooks/useCartStore"
@@ -29,7 +30,7 @@ export default function AddToCartButton({
                 }
             }}
         >
-            <span aria-hidden="true">+</span>
+            <PlusIcon />
             <span>{buttonText}</span>
         </button>
     )

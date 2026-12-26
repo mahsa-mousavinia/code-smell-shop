@@ -4,6 +4,7 @@ import { getSearchCarousels } from "../../catalog/shopPageData"
 import { sortProductsByPrice } from "../../catalog/sortProductsByPrice"
 import { useCatalog } from "../../hooks/useCatalog"
 import ProductCard from "../ProductCard"
+import EmptySearch from "../EmptySearch"
 import Status from "../Status"
 
 const sortButton = "button button--secondary button--route"
@@ -53,9 +54,9 @@ export default function PlpPage() {
                     </Link>
                 </header>
                 {state.status !== "success" && <Status state={state} onRetry={retry} />}
-                {carousel?.products.length === 0 && (
+                {carousel?.products.length === 0 && (isSearch ? <EmptySearch /> : (
                     <p className="catalog-status">کالایی در این فهرست نیست.</p>
-                )}
+                ))}
                 {visibleProducts.length > 0 && (
                     <ul className="plp-grid">
                         {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}

@@ -1,5 +1,7 @@
+import MapPinIcon from "./icons/MapPinIcon"
+import PhoneIcon from "./icons/PhoneIcon"
 import type { Shop } from "../types"
-import BrandLogo from "./BrandLogo"
+import BrandLogo from "./icons/BrandLogo"
 
 type FooterAboutProps = {
     shop: Shop
@@ -23,25 +25,11 @@ export default function FooterAbout({ shop }: FooterAboutProps) {
             <p className="footer-column__text">{shop.about}</p>
             <address className="footer-contact">
                 <p className="footer-contact__item">
-                    <img
-                        className="footer-icon"
-                        src="svg/map-pin.svg"
-                        alt=""
-                        width={18}
-                        height={18}
-                        aria-hidden="true"
-                    />
+                    <MapPinIcon className="footer-icon" />
                     {shop.address}
                 </p>
                 <p className="footer-contact__item">
-                    <img
-                        className="footer-icon"
-                        src="svg/phone.svg"
-                        alt=""
-                        width={18}
-                        height={18}
-                        aria-hidden="true"
-                    />
+                    <PhoneIcon className="footer-icon" />
                     <a
                         className="footer-contact__link"
                         href={"tel:" + phoneNumber.replaceAll("-", "")}

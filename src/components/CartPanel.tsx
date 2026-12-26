@@ -1,3 +1,4 @@
+import CloseIcon from "./icons/CloseIcon"
 import { Link } from "@tanstack/react-router"
 import type { Offer, Product, Stock } from "../types"
 import { cartRows, cartTotal, hasStockIssue } from "../cart/cartRules"
@@ -34,7 +35,7 @@ export default function CartPanel({ products, offers, stock }: CartPanelProps) {
                         aria-label="بستن سبد خرید"
                         onClick={toggle}
                     >
-                        <img src="svg/x.svg" alt="" width={18} height={18} />
+                        <CloseIcon />
                     </button>
                 </div>
                 {rows.length === 0 ? (

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react"
 import type { ListingSearch } from "../catalog/shopPageData"
 import type { CarouselWithProducts, ShopData } from "../types"
 import type { CatalogControls } from "../hooks/useCatalog"
@@ -27,6 +28,12 @@ export default function ShopPage({
     const search: ListingSearch = { sort: "default", q: searchText }
     if (categoryId !== null) search.cat = categoryId
     const isSearching = searchText !== ""
+
+    useLayoutEffect(() => {
+        if (searchText) {
+            window.scrollTo({ top: 0, behavior: "instant" })
+        }
+    }, [searchText])
 
     return (
         <>

@@ -1,8 +1,9 @@
+import MenuIcon from "./icons/MenuIcon"
 import { Link } from "@tanstack/react-router"
 import type { MouseEvent } from "react"
 import type { ShopData } from "../types"
 import type { CatalogControls } from "../hooks/useCatalog"
-import BrandLogo from "./BrandLogo"
+import BrandLogo from "./icons/BrandLogo"
 import CategoryNav from "./CategoryNav"
 import CartButton from "./CartButton"
 import CartPanel from "./CartPanel"
@@ -46,17 +47,14 @@ export default function Header({ data, catalogControls }: HeaderProps) {
                         <span className="brand__tagline">{shop.slogan}</span>
                     </span>
                 </Link>
-                <SearchBox
-                    query={catalogControls.query}
-                    onQuery={catalogControls.onQuery}
-                />
+                <SearchBox />
                 <div className="header-actions">
                     <CartButton products={data.products} />
                     <ThemeToggle />
                 </div>
                 <details className="mobile-menu" id="mobile-menu" onClick={closeMobileMenu}>
                     <summary className="menu-toggle" aria-label="منوی اصلی">
-                        ☰
+                        <MenuIcon />
                     </summary>
                     <CategoryNav {...navigationProps} isMobile />
                 </details>

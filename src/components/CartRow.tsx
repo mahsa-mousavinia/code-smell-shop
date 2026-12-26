@@ -1,3 +1,6 @@
+import MinusIcon from "./icons/MinusIcon"
+import PlusIcon from "./icons/PlusIcon"
+import TrashIcon from "./icons/TrashIcon"
 import type { CartRowData } from "../types"
 import { useCartStore } from "../hooks/useCartStore"
 import Price from "./Price"
@@ -31,7 +34,7 @@ export default function CartRow({ row, stockQuantity }: CartRowProps) {
                         disabled={row.quantity <= 1}
                         onClick={() => decrease(row.id)}
                     >
-                        −
+                        <MinusIcon />
                     </button>
                     <span>{row.quantity.toLocaleString("fa-IR")}</span>
                     <button
@@ -41,7 +44,7 @@ export default function CartRow({ row, stockQuantity }: CartRowProps) {
                         disabled={row.quantity >= stockQuantity}
                         onClick={() => add(row.id, stockQuantity)}
                     >
-                        +
+                        <PlusIcon />
                     </button>
                 </span>
             </span>
@@ -57,7 +60,7 @@ export default function CartRow({ row, stockQuantity }: CartRowProps) {
                     showCartToast("از سبد خرید حذف شد")
                 }}
             >
-                <img src="svg/trash.svg" alt="" width={18} height={18} />
+                <TrashIcon />
             </button>
             {row.quantity > stockQuantity && (
                 <p className="cart-row__stock-warning">

@@ -2,6 +2,7 @@ import type { ListingSearch } from "../catalog/shopPageData"
 import type { CarouselWithProducts } from "../types"
 import ProductCard from "./ProductCard"
 import CarouselHeading from "./CarouselHeading"
+import EmptySearch from "./EmptySearch"
 
 type ProductGridProps = {
     carousels: CarouselWithProducts[]
@@ -35,9 +36,9 @@ export default function ProductGrid({ carousels, search }: ProductGridProps) {
                                 titleId={titleId}
                                 search={search}
                             />
-                            <p className="catalog-status" role="status" hidden={hasProducts}>
-                                کالایی پیدا نشد!
-                            </p>
+                            {!hasProducts && (search ? <EmptySearch /> : (
+                                <p className="catalog-status" role="status">کالایی پیدا نشد!</p>
+                            ))}
                             <ul
                                 className="product-grid"
                                 tabIndex={0}

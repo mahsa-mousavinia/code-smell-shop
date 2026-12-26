@@ -1,3 +1,4 @@
+import CheckIcon from "./icons/CheckIcon"
 import SectionLink from "./SectionLink"
 import type { Banner, Category, Shop } from "../types"
 
@@ -40,12 +41,17 @@ export default function Hero({ hero, shop, categories, onPick }: HeroProps) {
                         </SectionLink>
                     </div>
                     <ul className="hero__features">
-                        <li>{"ارسال در" + " " + shop.city}</li>
                         <li>
+                            <CheckIcon className="hero__check" />
+                            {"ارسال در" + " " + shop.city}
+                        </li>
+                        <li>
+                            <CheckIcon className="hero__check" />
                             {"ساعت فعالیت:" + " " + shop.hours.open + " " +
                                 "تا" + " " + shop.hours.close}
                         </li>
                         <li>
+                            <CheckIcon className="hero__check" />
                             {"ارسال رایگان از" + " " +
                                 shop.freeDeliveryOver.toLocaleString("fa-IR") +
                                 " " + shop.currency}

@@ -1,3 +1,4 @@
+import CloseIcon from "./icons/CloseIcon"
 import { useEffect, useState } from "react"
 
 export type CountdownControls = {
@@ -55,7 +56,7 @@ export function SaleCountdownPanel({ open, onToggle }: CountdownControls) {
                         onClick={onToggle}
                     >
                         {open ? (
-                            <img src="svg/x.svg" alt="" width={18} height={18} />
+                            <CloseIcon />
                         ) : (
                             "چقدر مونده؟"
                         )}

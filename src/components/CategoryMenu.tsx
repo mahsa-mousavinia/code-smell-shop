@@ -1,3 +1,4 @@
+import CaretLeftIcon from "./icons/CaretLeftIcon"
 import SectionLink from "./SectionLink"
 import type { Category } from "../types"
 import CategoryMenuItem from "./CategoryMenuItem"
@@ -18,14 +19,7 @@ export default function CategoryMenu({
     const title = (
         <>
             دسته‌بندی کالاها
-            <img
-                className="category-menu__chevron menu-chevron"
-                src="svg/caret-left.svg"
-                alt=""
-                width={16}
-                height={16}
-                aria-hidden="true"
-            />
+            <CaretLeftIcon className="category-menu__chevron menu-chevron" size={16} />
         </>
     )
 

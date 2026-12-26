@@ -1,3 +1,4 @@
+import CaretLeftIcon from "./icons/CaretLeftIcon"
 import SectionLink from "./SectionLink"
 import type { Link } from "../types"
 
@@ -32,14 +33,7 @@ export default function FooterLinks({
                                     }
                                 }}
                             >
-                                <img
-                                    className="footer-link__icon"
-                                    src="svg/caret-left.svg"
-                                    alt=""
-                                    width={13}
-                                    height={13}
-                                    aria-hidden="true"
-                                />
+                                <CaretLeftIcon className="footer-link__icon" size={13} />
                                 {entry.label}
                             </SectionLink>
                         </li>

@@ -1,3 +1,4 @@
+import CalendarIcon from "./icons/CalendarIcon"
 import type { Shop } from "../types"
 
 type FooterHoursProps = {
@@ -17,14 +18,7 @@ export default function FooterHours({ schedule }: FooterHoursProps) {
                 {schedule.map(function (entry) {
                     return (
                         <li className="footer-hours__item" key={entry.days}>
-                            <img
-                                className="footer-icon"
-                                src="svg/calendar-dots.svg"
-                                alt=""
-                                width={18}
-                                height={18}
-                                aria-hidden="true"
-                            />
+                            <CalendarIcon className="footer-icon" />
                             <span>
                                 {entry.days + ":" + " " + entry.time}
                             </span>

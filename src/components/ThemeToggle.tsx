@@ -1,10 +1,12 @@
+import MoonIcon from "./icons/MoonIcon"
+import SunIcon from "./icons/SunIcon"
 import { useThemeStore } from "../hooks/useThemeStore"
 
 export default function ThemeToggle() {
     const theme = useThemeStore((state) => state.theme)
     const toggle = useThemeStore((state) => state.toggle)
     const label = theme === "light" ? "فعال کردن حالت تیره" : "فعال کردن حالت روشن"
-    const icon = theme === "light" ? "svg/sun.svg" : "svg/moon.svg"
+    const ThemeIcon = theme === "light" ? SunIcon : MoonIcon
 
     return (
         <button
@@ -14,13 +16,7 @@ export default function ThemeToggle() {
             aria-label={label}
             title={label}
         >
-            <img
-                src={icon}
-                alt=""
-                width={20}
-                height={20}
-                aria-hidden="true"
-            />
+            <ThemeIcon size={20} />
         </button>
     )
 }

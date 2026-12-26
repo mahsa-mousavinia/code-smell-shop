@@ -1,3 +1,4 @@
+import ArrowLeftIcon from "./icons/ArrowLeftIcon"
 import SectionLink from "./SectionLink"
 import type { Category } from "../types"
 
@@ -35,7 +36,7 @@ export default function CategoryCard({
                     {category.name}
                 </h3>
                 <p className="category-card__meta">
-                    دیدن کالاها ←
+                    دیدن کالاها <ArrowLeftIcon />
                 </p>
             </SectionLink>
         </li>
