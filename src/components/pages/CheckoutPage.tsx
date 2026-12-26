@@ -3,6 +3,7 @@ import { cartRows, hasStockIssue } from "../../cart/cartRules"
 import { useCartStore } from "../../hooks/useCartStore"
 import { useCatalog } from "../../hooks/useCatalog"
 import Status from "../Status"
+import { showCartToast } from "../showCartToast"
 import CheckoutForm from "./CheckoutForm"
 import "./CheckoutPage.css"
 
@@ -20,7 +21,8 @@ export default function CheckoutPage() {
             const currentRows = cartRows(store.cart, data.products, data.offers)
             if (currentRows.length > 0 && !hasStockIssue(currentRows, data.stock.items)) {
                 if (!(await store.clear())) return
-                void navigate({ to: "/", replace: true, state: { orderSubmitted: true } })
+                await navigate({ to: "/", replace: true })
+                showCartToast("ثبت سفارش با موفقیت انجام شد")
             }
         }
     }
