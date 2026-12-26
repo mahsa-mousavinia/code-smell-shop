@@ -16,7 +16,9 @@ export default function AddToCartButton({
         const quantity = store.cart[String(product.id)] ?? 0
         return quantity < product.stockQuantity
     })
-    const buttonText = canAdd ? "افزودن به سبد خرید" : "ناموجود"
+    const buttonText = canAdd
+        ? "افزودن به سبد خرید"
+        : product.stockQuantity <= 0 ? "ناموجود" : "حداکثر تعداد مجاز"
 
     return (
         <button
@@ -30,7 +32,7 @@ export default function AddToCartButton({
                 }
             }}
         >
-            <PlusIcon />
+            {canAdd && <PlusIcon />}
             <span>{buttonText}</span>
         </button>
     )
