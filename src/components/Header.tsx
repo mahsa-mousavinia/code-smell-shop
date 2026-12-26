@@ -1,6 +1,7 @@
 import MenuIcon from "./icons/MenuIcon"
-import { Link } from "@tanstack/react-router"
-import type { MouseEvent } from "react"
+import { Link, useLocation } from "@tanstack/react-router"
+import { useEffect, useRef, type MouseEvent } from "react"
+import { useCartStore } from "../hooks/useCartStore"
 import type { ShopData } from "../types"
 import type { CatalogControls } from "../hooks/useCatalog"
 import BrandLogo from "./icons/BrandLogo"
@@ -26,6 +27,43 @@ function closeMobileMenu(event: MouseEvent<HTMLDetailsElement>): void {
 export default function Header({ data, catalogControls }: HeaderProps) {
     const { categories, shop } = data
     const { categoryId, onPick } = catalogControls
+    const mobileMenu = useRef<HTMLDetailsElement>(null)
+    const href = useLocation({ select: (location) => location.href })
+    const closeCart = useCartStore((store) => store.closeCart)
+
+    useEffect(() => {
+        closeCart()
+        if (mobileMenu.current) mobileMenu.current.open = false
+    }, [href, catalogControls.query, closeCart])
+
+    useEffect(() => {
+        function handleOutsideClick(event: Event) {
+            const target = event.target
+            if (!(target instanceof Element)) return
+            if (!target.closest("#cart, #cart-button")) closeCart()
+            const menu = mobileMenu.current
+            if (menu?.open && !menu.contains(target)) menu.open = false
+        }
+
+        function handleEscape(event: KeyboardEvent) {
+            if (event.key !== "Escape") return
+            if (useCartStore.getState().cartOpen) {
+                closeCart()
+                document.getElementById("cart-button")?.focus({ preventScroll: true })
+            } else if (mobileMenu.current?.open) {
+                mobileMenu.current.open = false
+                mobileMenu.current.querySelector("summary")?.focus({ preventScroll: true })
+            }
+        }
+
+        document.addEventListener("click", handleOutsideClick, true)
+        document.addEventListener("keydown", handleEscape)
+        return () => {
+            document.removeEventListener("click", handleOutsideClick, true)
+            document.removeEventListener("keydown", handleEscape)
+        }
+    }, [closeCart])
+
     const navigationProps = {
         categories,
         menu: shop.menu,
@@ -52,7 +90,7 @@ export default function Header({ data, catalogControls }: HeaderProps) {
                     <CartButton products={data.products} />
                     <ThemeToggle />
                 </div>
-                <details className="mobile-menu" id="mobile-menu" onClick={closeMobileMenu}>
+                <details ref={mobileMenu} className="mobile-menu" id="mobile-menu" onClick={closeMobileMenu}>
                     <summary className="menu-toggle" aria-label="منوی اصلی">
                         <MenuIcon />
                     </summary>

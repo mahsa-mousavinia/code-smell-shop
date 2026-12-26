@@ -14,7 +14,7 @@ type CartPanelProps = {
 
 export default function CartPanel({ products, offers, stock }: CartPanelProps) {
     const cart = useCartStore((store) => store.cartOpen ? store.cart : null)
-    const toggle = useCartStore((store) => store.toggle)
+    const closeCart = useCartStore((store) => store.closeCart)
 
     if (cart === null) {
         return <section className="cart-panel" id="cart" hidden />
@@ -33,7 +33,10 @@ export default function CartPanel({ products, offers, stock }: CartPanelProps) {
                         className="button button--secondary"
                         type="button"
                         aria-label="بستن سبد خرید"
-                        onClick={toggle}
+                        onClick={() => {
+                            closeCart()
+                            document.getElementById("cart-button")?.focus({ preventScroll: true })
+                        }}
                     >
                         <CloseIcon />
                     </button>
@@ -59,7 +62,7 @@ export default function CartPanel({ products, offers, stock }: CartPanelProps) {
                         <Price amount={total} />
                     </div>
                     {canCheckout && (
-                        <Link className="button button--primary button--route" to="/checkout" onClick={toggle}>
+                        <Link className="button button--primary button--route" to="/checkout" onClick={closeCart}>
                             ثبت سفارش
                         </Link>
                     )}

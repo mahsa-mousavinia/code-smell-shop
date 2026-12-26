@@ -11,6 +11,7 @@ type CartState = {
     remove: (id: number) => void
     clear: () => void
     toggle: () => void
+    closeCart: () => void
 }
 
 export const useCartStore = create<CartState>()(function (set, get) {
@@ -40,6 +41,9 @@ export const useCartStore = create<CartState>()(function (set, get) {
         },
         clear: function () {
             set({ cart: {}, cartOpen: false })
+        },
+        closeCart: function () {
+            if (get().cartOpen) set({ cartOpen: false })
         },
         toggle: function () {
             set(function (state) {
