@@ -18,6 +18,11 @@
 }
 
 @media (max-width: 760px) {
+    .sale-countdown__label {
+        display: block;
+        font-size: min(1em, 5vw);
+    }
+
     .announcement {
         font-size: var(--font-size-2xs);
     }

@@ -32,7 +32,7 @@ export default function SaleCountdown() {
     const secondsLeft = left % 60
     return (
         <p className="section__subtitle" role="timer">
-            زمــــان باقی‌مانده تا شــروع حـــــراج: {" "}
+            <span className="sale-countdown__label">زمــــان باقی‌مانده تا شــروع حـــــراج:</span>{" "}
             {minutesLeft.toLocaleString("fa-IR")}{" "}دقیقه و{" "}
             {secondsLeft.toLocaleString("fa-IR")}{" "}ثانیه دیگر
         </p>
