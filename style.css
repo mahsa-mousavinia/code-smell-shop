@@ -1465,6 +1465,11 @@ button {
     }
 }
 
+.catalog-status p,
+.section__title {
+    overflow-wrap: anywhere;
+}
+
 .catalog-status {
     display: flex;
     flex-wrap: wrap;
