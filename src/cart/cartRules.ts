@@ -1,4 +1,4 @@
-import type { Cart, CartItem, CartRowData, Offer, Product, Stock } from "../types"
+import type { Cart, CartItem, CartRowData, Offer, Product, Shop, Stock } from "../types"
 import { getFinalPrice, getProductOffer } from "../catalog/getProductCardData"
 
 export function cartCount(cart: Cart, products: Product[]): number {
@@ -55,6 +55,11 @@ export function cartRows(
             lineTotal: finalPrice * quantity
         }
     })
+}
+
+export function checkoutTotals(subtotal: number, discount: number, shop: Shop) {
+    const delivery = subtotal > shop.freeDeliveryOver ? 0 : shop.deliveryFee
+    return { delivery, total: subtotal - discount + delivery }
 }
 
 export function cartTotal(rows: CartRowData[]): number {

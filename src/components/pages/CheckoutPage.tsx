@@ -53,7 +53,12 @@ export default function CheckoutPage() {
                     </div>
                 )}
                 {data && rows.length > 0 && !blocked && (
-                    <CheckoutForm subtotal={cartTotal(rows)} onComplete={finishOrder} orderError={orderError} />
+                    <CheckoutForm
+                        subtotal={cartTotal(rows)}
+                        shop={data.shop}
+                        onComplete={finishOrder}
+                        orderError={orderError}
+                    />
                 )}
             </div>
         </main>

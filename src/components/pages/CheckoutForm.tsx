@@ -1,20 +1,25 @@
 import { useRef, useState, type SubmitEvent } from "react"
 import { getFirstOrderDiscount } from "../../cart/firstOrderOffer"
+import { checkoutTotals } from "../../cart/cartRules"
+import type { Shop } from "../../types"
 import { useCartStore } from "../../hooks/useCartStore"
 
 type CheckoutFormProps = {
     subtotal: number
+    shop: Shop
     onComplete: (discount: number) => Promise<void>
     orderError: string
 }
 
-export default function CheckoutForm({ subtotal, onComplete, orderError }: CheckoutFormProps) {
+export default function CheckoutForm({ subtotal, shop, onComplete, orderError }: CheckoutFormProps) {
     const hasOrdered = useCartStore((store) => store.hasOrdered)
     const [code, setCode] = useState("")
     const [checked, setChecked] = useState(false)
     const { amount, error } = checked
         ? getFirstOrderDiscount(code, subtotal, hasOrdered)
         : { amount: 0, error: "" }
+    const { delivery, total } = checkoutTotals(subtotal, amount, shop)
+    const price = (value: number) => value.toLocaleString("fa-IR") + " " + shop.currency
     const codeRef = useRef<HTMLInputElement>(null)
     const [name, setName] = useState("")
     const [mobile, setMobile] = useState("")
@@ -107,12 +112,13 @@ export default function CheckoutForm({ subtotal, onComplete, orderError }: Check
             <p id="checkout-feedback" role="status" className={error ? "checkout-error" : undefined}>
                 {error || (amount > 0 ? "کد تخفیف اعمال شد." : "")}
             </p>
-            <div className="checkout-summary">
-                <p>جمع کالاها <span>{subtotal.toLocaleString("fa-IR")} تومان</span></p>
+            <div className="checkout-summary" aria-live="polite">
+                <p>جمع کالاها <span>{price(subtotal)}</span></p>
                 {amount > 0 && (
-                    <p>تخفیف خرید اول <span>{amount.toLocaleString("fa-IR")} تومان</span></p>
+                    <p>تخفیف خرید اول <span>{price(amount)}</span></p>
                 )}
-                <strong>مبلغ قابل پرداخت <span>{(subtotal - amount).toLocaleString("fa-IR")} تومان</span></strong>
+                <p>هزینه ارسال <span>{delivery === 0 ? "رایگان" : price(delivery)}</span></p>
+                <strong>مبلغ قابل پرداخت <span>{price(total)}</span></strong>
             </div>
             {orderError && <p className="checkout-error" role="alert">{orderError}</p>}
             <button className="button button--primary button--route" type="submit">ارسال سفارش</button>

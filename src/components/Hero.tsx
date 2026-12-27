@@ -49,7 +49,7 @@ export default function Hero({ hero, shop, categories }: HeroProps) {
                         </li>
                         <li>
                             <CheckIcon className="hero__check" />
-                            {"ارسال رایگان از" + " " +
+                            {"ارسال رایگان برای خرید بالای" + " " +
                                 shop.freeDeliveryOver.toLocaleString("fa-IR") +
                                 " " + shop.currency}
                         </li>
