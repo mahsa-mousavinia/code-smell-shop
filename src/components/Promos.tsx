@@ -2,6 +2,7 @@ import SectionLink from "./SectionLink"
 import type { Category, Home } from "../types"
 import PromoCard from "./PromoCard"
 import DiscountCard from "./DiscountCard"
+import { useCartStore } from "../hooks/useCartStore"
 
 type PromosProps = {
     home: Home
@@ -9,6 +10,7 @@ type PromosProps = {
 }
 
 export default function Promos({ home, categories }: PromosProps) {
+    const hasOrdered = useCartStore((store) => store.hasOrdered)
     const sideCategory = categories.find(function (category) {
         return "#" + category.slug === home.side.cta.href
     })
@@ -28,7 +30,7 @@ export default function Promos({ home, categories }: PromosProps) {
                         فرصت‌های محدود این هفته را از دست ندهید.
                     </p>
                 </header>
-                <div className="promo-grid">
+                <div className={hasOrdered ? "promo-grid promo-grid--returning" : "promo-grid"}>
                     {home.promos.map(function (promo) {
                         return (
                             <PromoCard
@@ -38,7 +40,7 @@ export default function Promos({ home, categories }: PromosProps) {
                             />
                         )
                     })}
-                    <DiscountCard />
+                    {!hasOrdered && <DiscountCard />}
                     <article className="hero-side promo-side">
                         <h3 className="hero-side__title">
                             <span className="hero-side__emoji" aria-hidden="true">
