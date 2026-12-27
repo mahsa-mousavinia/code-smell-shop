@@ -29,6 +29,7 @@
     "fuse.js": "^7.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hot-toast": "^2.6.1",
     "typed.js": "^3.0.0",
     "zustand": "^5.1.0"
   }

@@ -1,3 +1,4 @@
+import CheckIcon from "./icons/CheckIcon"
 import SectionLink from "./SectionLink"
 import type { Banner, Category, Shop } from "../types"
 
@@ -5,10 +6,9 @@ type HeroProps = {
     hero: Banner
     shop: Shop
     categories: Category[]
-    onPick: (id: number | null) => void
 }
 
-export default function Hero({ hero, shop, categories, onPick }: HeroProps) {
+export default function Hero({ hero, shop, categories }: HeroProps) {
     const category = categories.find(function (item) {
         return "#" + item.slug === hero.cta.href
     })
@@ -29,9 +29,7 @@ export default function Hero({ hero, shop, categories, onPick }: HeroProps) {
                         <SectionLink
                             className="button button--primary"
                             href={category ? "#products" : hero.cta.href}
-                            onClick={function () {
-                                onPick(category ? category.id : null)
-                            }}
+                            categoryId={category?.id ?? null}
                         >
                             {hero.cta.label}
                         </SectionLink>
@@ -40,13 +38,18 @@ export default function Hero({ hero, shop, categories, onPick }: HeroProps) {
                         </SectionLink>
                     </div>
                     <ul className="hero__features">
-                        <li>{"ارسال در" + " " + shop.city}</li>
                         <li>
+                            <CheckIcon className="hero__check" />
+                            {"ارسال در" + " " + shop.city}
+                        </li>
+                        <li>
+                            <CheckIcon className="hero__check" />
                             {"ساعت فعالیت:" + " " + shop.hours.open + " " +
                                 "تا" + " " + shop.hours.close}
                         </li>
                         <li>
-                            {"ارسال رایگان از" + " " +
+                            <CheckIcon className="hero__check" />
+                            {"ارسال رایگان برای خرید بالای" + " " +
                                 shop.freeDeliveryOver.toLocaleString("fa-IR") +
                                 " " + shop.currency}
                         </li>

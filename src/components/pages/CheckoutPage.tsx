@@ -1,28 +1,33 @@
 import { Link, useNavigate } from "@tanstack/react-router"
-import { cartRows, hasStockIssue } from "../../cart/cartRules"
+import { useState } from "react"
+import { cartRows, cartTotal, hasStockIssue } from "../../cart/cartRules"
 import { useCartStore } from "../../hooks/useCartStore"
+import { useCheckoutDraft } from "../../hooks/useCheckoutDraft"
 import { useCatalog } from "../../hooks/useCatalog"
 import Status from "../Status"
+import { showCartToast } from "../showCartToast"
 import CheckoutForm from "./CheckoutForm"
 import "./CheckoutPage.css"
 
 export default function CheckoutPage() {
     const navigate = useNavigate()
-    const { state, retry, catalogControls } = useCatalog()
+    const { state, retry } = useCatalog()
     const cart = useCartStore((store) => store.cart)
+    const completeOrder = useCartStore((store) => store.completeOrder)
+    const [orderError, setOrderError] = useState("")
     const data = state.status === "success" ? state.data : null
     const rows = data ? cartRows(cart, data.products, data.offers) : []
     const blocked = data && hasStockIssue(rows, data.stock.items)
 
-    function finishOrder(): void {
-        if (data) {
-            const store = useCartStore.getState()
-            const currentRows = cartRows(store.cart, data.products, data.offers)
-            if (currentRows.length > 0 && !hasStockIssue(currentRows, data.stock.items)) {
-                store.clear()
-                void navigate({ to: "/", replace: true, state: { orderSubmitted: true } })
-            }
+    async function finishOrder(discount: number): Promise<void> {
+        if (!data || !rows.length || blocked) return
+        if (!(await completeOrder(cart, discount > 0))) {
+            setOrderError("سبد خرید یا شرایط تخفیف تغییر کرده است. مبلغ را دوباره بررسی کنید.")
+            return
         }
+        useCheckoutDraft.setState(useCheckoutDraft.getInitialState())
+        await navigate({ to: "/", replace: true })
+        showCartToast("ثبت سفارش با موفقیت انجام شد")
     }
 
     return (
@@ -34,7 +39,6 @@ export default function CheckoutPage() {
                     <div className="checkout-form info-card">
                         <p>سبد خرید شما خالی است.</p>
                         <Link className="button button--secondary button--route" to="/"
-                            onClick={() => catalogControls.onQuery("")}
                         >
                             بازگشت به فروشگاه
                         </Link>
@@ -50,7 +54,14 @@ export default function CheckoutPage() {
                         </button>
                     </div>
                 )}
-                {data && rows.length > 0 && !blocked && <CheckoutForm onComplete={finishOrder} />}
+                {data && rows.length > 0 && !blocked && (
+                    <CheckoutForm
+                        subtotal={cartTotal(rows)}
+                        shop={data.shop}
+                        onComplete={finishOrder}
+                        orderError={orderError}
+                    />
+                )}
             </div>
         </main>
     )

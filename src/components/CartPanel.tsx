@@ -1,3 +1,4 @@
+import CloseIcon from "./icons/CloseIcon"
 import { Link } from "@tanstack/react-router"
 import type { Offer, Product, Stock } from "../types"
 import { cartRows, cartTotal, hasStockIssue } from "../cart/cartRules"
@@ -13,7 +14,7 @@ type CartPanelProps = {
 
 export default function CartPanel({ products, offers, stock }: CartPanelProps) {
     const cart = useCartStore((store) => store.cartOpen ? store.cart : null)
-    const toggle = useCartStore((store) => store.toggle)
+    const closeCart = useCartStore((store) => store.closeCart)
 
     if (cart === null) {
         return <section className="cart-panel" id="cart" hidden />
@@ -32,9 +33,12 @@ export default function CartPanel({ products, offers, stock }: CartPanelProps) {
                         className="button button--secondary"
                         type="button"
                         aria-label="بستن سبد خرید"
-                        onClick={toggle}
+                        onClick={() => {
+                            closeCart()
+                            document.getElementById("cart-button")?.focus({ preventScroll: true })
+                        }}
                     >
-                        <img src="svg/x.svg" alt="" width={18} height={18} />
+                        <CloseIcon />
                     </button>
                 </div>
                 {rows.length === 0 ? (
@@ -58,7 +62,7 @@ export default function CartPanel({ products, offers, stock }: CartPanelProps) {
                         <Price amount={total} />
                     </div>
                     {canCheckout && (
-                        <Link className="button button--primary button--route" to="/checkout" onClick={toggle}>
+                        <Link className="button button--primary button--route" to="/checkout" onClick={closeCart}>
                             ثبت سفارش
                         </Link>
                     )}

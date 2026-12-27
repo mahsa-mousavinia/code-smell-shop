@@ -4,12 +4,10 @@ import CategoryCard from "./CategoryCard"
 
 type CategoriesProps = {
     categories: Category[]
-    onPick: (id: number | null) => void
 }
 
 export default function Categories({
-    categories,
-    onPick
+    categories
 }: CategoriesProps) {
     return (
         <section
@@ -30,9 +28,7 @@ export default function Categories({
                     <SectionLink
                         className="button button--secondary category-reset"
                         href="#categories"
-                        onClick={function () {
-                            onPick(null)
-                        }}
+                        categoryId={null}
                     >
                         مشاهده همه‌ی دسته‌ها
                     </SectionLink>
@@ -43,7 +39,6 @@ export default function Categories({
                             <CategoryCard
                                 key={category.id}
                                 category={category}
-                                onPick={onPick}
                             />
                         )
                     })}

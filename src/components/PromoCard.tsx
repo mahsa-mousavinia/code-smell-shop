@@ -4,10 +4,9 @@ import type { Category, Home } from "../types"
 type PromoCardProps = {
     promo: Home["promos"][number]
     categories: Category[]
-    onPick: (id: number | null) => void
 }
 
-export default function PromoCard({ promo, categories, onPick }: PromoCardProps) {
+export default function PromoCard({ promo, categories }: PromoCardProps) {
     const category = categories.find(function (item) {
         return "#" + item.slug === promo.href
     })
@@ -21,9 +20,7 @@ export default function PromoCard({ promo, categories, onPick }: PromoCardProps)
             <SectionLink
                 className="button button--dark"
                 href={category ? "#products" : promo.href}
-                onClick={function () {
-                    onPick(category ? category.id : null)
-                }}
+                categoryId={category?.id ?? null}
             >
                 مشاهده کالاها
             </SectionLink>

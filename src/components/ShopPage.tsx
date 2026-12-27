@@ -1,3 +1,5 @@
+import { useLayoutEffect } from "react"
+import { useLocation } from "@tanstack/react-router"
 import type { ListingSearch } from "../catalog/shopPageData"
 import type { CarouselWithProducts, ShopData } from "../types"
 import type { CatalogControls } from "../hooks/useCatalog"
@@ -22,11 +24,21 @@ export default function ShopPage({
     catalogControls,
     countdownControls
 }: ShopPageProps) {
-    const { categoryId, query, onPick } = catalogControls
+    const { categoryId, query } = catalogControls
     const searchText = query.trim()
     const search: ListingSearch = { sort: "default", q: searchText }
     if (categoryId !== null) search.cat = categoryId
     const isSearching = searchText !== ""
+    const hash = useLocation({ select: (location) => location.hash })
+
+    useLayoutEffect(() => {
+        if (hash) {
+            // The router may have tried to scroll before the catalog finished loading.
+            document.getElementById(hash)?.scrollIntoView({ behavior: "instant" })
+        } else if (searchText) {
+            window.scrollTo({ top: 0, behavior: "instant" })
+        }
+    }, [hash, searchText, categoryId])
 
     return (
         <>
@@ -36,15 +48,14 @@ export default function ShopPage({
                     hero={data.home.hero}
                     shop={data.shop}
                     categories={data.categories}
-                    onPick={onPick}
                 />
-                <Categories categories={data.categories} onPick={onPick} />
+                <Categories categories={data.categories} />
                 <SaleCountdownPanel {...countdownControls} />
-                <Promos home={data.home} categories={data.categories} onPick={onPick} />
+                <Promos home={data.home} categories={data.categories} />
                 {!isSearching && <ProductGrid carousels={carousels} />}
                 <Guide shop={data.shop} />
             </main>
-            <Footer categories={data.categories} shop={data.shop} onPick={onPick} />
+            <Footer categories={data.categories} shop={data.shop} />
         </>
     )
 }

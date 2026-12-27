@@ -1,3 +1,4 @@
+import CartIcon from "./icons/CartIcon"
 import { useEffect } from "react"
 import type { Product } from "../types"
 import { cartCount } from "../cart/cartRules"
@@ -27,14 +28,7 @@ export default function CartButton({ products }: CartButtonProps) {
             aria-label={"سبد خرید: " + countText + " کالا"}
             onClick={toggle}
         >
-            <img
-                className="cart-button__icon"
-                src="svg/shopping-cart.svg"
-                alt=""
-                width={20}
-                height={20}
-                aria-hidden="true"
-            />
+            <CartIcon className="cart-button__icon" size={20} />
             <span className="cart-button__label">سبد خرید</span>
             <span className="cart-button__badge">{countText}</span>
         </button>

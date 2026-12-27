@@ -1,3 +1,5 @@
+import CaretLeftIcon from "./icons/CaretLeftIcon"
+import CaretRightIcon from "./icons/CaretRightIcon"
 import SectionLink from "./SectionLink"
 import type { MouseEvent } from "react"
 
@@ -28,7 +30,7 @@ export default function CarouselControls({ title }: CarouselControlsProps) {
             {["start", "end"].map(function (direction) {
                 const label = (direction === "start" ? "ابتدای" : "انتهای") +
                     " " + "کاروسل" + " " + title
-                const arrow = direction === "start" ? "right" : "left"
+                const ArrowIcon = direction === "start" ? CaretRightIcon : CaretLeftIcon
 
                 return (
                     <SectionLink
@@ -40,14 +42,7 @@ export default function CarouselControls({ title }: CarouselControlsProps) {
                             scrollCarousel(event, direction)
                         }}
                     >
-                        <img
-                            className="carousel-arrow"
-                            src={"svg/caret-" + arrow + ".svg"}
-                            alt=""
-                            width={13}
-                            height={13}
-                            aria-hidden="true"
-                        />
+                        <ArrowIcon className="carousel-arrow" size={13} />
                     </SectionLink>
                 )
             })}

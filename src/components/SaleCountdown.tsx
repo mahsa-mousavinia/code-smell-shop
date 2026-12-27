@@ -1,3 +1,4 @@
+import CloseIcon from "./icons/CloseIcon"
 import { useEffect, useState } from "react"
 
 export type CountdownControls = {
@@ -5,25 +6,51 @@ export type CountdownControls = {
     onToggle: () => void
 }
 
-const startSeconds = 120
+const durationMs = 120_000
+const deadlineKey = "code-smell-sale-deadline"
+let fallbackDeadline: number | undefined
+
+function getSaleDeadline(): number {
+    const newDeadline = Date.now() + durationMs
+    try {
+        const saved = Number(sessionStorage.getItem(deadlineKey))
+        if (Number.isSafeInteger(saved) && saved > 0 && saved <= newDeadline) {
+            return saved
+        }
+        sessionStorage.setItem(deadlineKey, String(newDeadline))
+        return newDeadline
+    } catch {
+        // Keep the demo running across navigation when browser storage is disabled.
+        fallbackDeadline ??= newDeadline
+        return fallbackDeadline
+    }
+}
 
 export default function SaleCountdown() {
-    const [left, setLeft] = useState(startSeconds)
+    const [left, setLeft] = useState<number | null>(null)
 
     useEffect(function () {
-        let seconds = startSeconds
-        const timer = window.setInterval(function () {
-            seconds -= 1
-            setLeft(seconds)
-            if (seconds === 0) {
-                window.clearInterval(timer)
-            }
-        }, 1000)
+        const deadline = getSaleDeadline()
+        let timer: number | undefined
 
+        function update() {
+            window.clearTimeout(timer)
+            const remaining = Math.max(0, deadline - Date.now())
+            setLeft(Math.ceil(remaining / 1000))
+            if (remaining > 0) {
+                timer = window.setTimeout(update, remaining % 1000 || 1000)
+            }
+        }
+
+        update()
+        document.addEventListener("visibilitychange", update)
         return function () {
-            window.clearInterval(timer)
+            window.clearTimeout(timer)
+            document.removeEventListener("visibilitychange", update)
         }
     }, [])
+
+    if (left === null) return null
     if (left === 0) {
         return <p className="section__subtitle" role="status">حراج شـــــــروع شـــد!</p>
     }
@@ -32,7 +59,7 @@ export default function SaleCountdown() {
     const secondsLeft = left % 60
     return (
         <p className="section__subtitle" role="timer">
-            زمــــان باقی‌مانده تا شــروع حـــــراج: {" "}
+            <span className="sale-countdown__label">زمــــان باقی‌مانده تا شــروع حـــــراج:</span>{" "}
             {minutesLeft.toLocaleString("fa-IR")}{" "}دقیقه و{" "}
             {secondsLeft.toLocaleString("fa-IR")}{" "}ثانیه دیگر
         </p>
@@ -55,7 +82,7 @@ export function SaleCountdownPanel({ open, onToggle }: CountdownControls) {
                         onClick={onToggle}
                     >
                         {open ? (
-                            <img src="svg/x.svg" alt="" width={18} height={18} />
+                            <CloseIcon />
                         ) : (
                             "چقدر مونده؟"
                         )}

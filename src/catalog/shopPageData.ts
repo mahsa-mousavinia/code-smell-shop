@@ -25,11 +25,19 @@ function getHomeCarouselList(data: ShopData, categoryId: number | null): Carouse
     })
 }
 
+function normalizeSearchText(text: string): string {
+    return text.replaceAll("ي", "ی").replaceAll("ك", "ک")
+}
+
 export function getSearchCarousels(
     data: ShopData, query: string, categoryId: number | null
 ): CarouselWithProducts[] {
-    const text = query.trim()
-    const fuse = new Fuse(data.products, { keys: ["name"], threshold: 0.3, ignoreLocation: true })
+    const text = normalizeSearchText(query.trim())
+    const fuse = new Fuse(data.products, {
+        keys: [{ name: "name", getFn: (product) => normalizeSearchText(product.name) }],
+        threshold: 0.3,
+        ignoreLocation: true
+    })
     const products = text ? fuse.search(text).map((result) => result.item) : []
     if (data.categories.some((category) => category.id === categoryId)) {
         return getVisibleCarousels({ ...data, products }, categoryId)
@@ -44,8 +52,6 @@ export function getPageData(
     catalogControls: {
         categoryId: number | null
         query: string
-        onPick: (id: number | null) => void
-        onQuery: (value: string) => void
     }
 ) {
     const { categoryId, query } = catalogControls

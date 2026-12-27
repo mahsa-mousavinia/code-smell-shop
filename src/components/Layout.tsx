@@ -1,26 +1,28 @@
-import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
+import { Link, Outlet, useMatch } from "@tanstack/react-router"
+import { useEffect } from "react"
+import { syncCartTabs } from "../hooks/useCartStore"
+import { Toaster } from "react-hot-toast"
 import { CatalogContext, useLoadCatalog } from "../hooks/useCatalog"
 import { useThemeStore } from "../hooks/useThemeStore"
 import Header from "./Header"
 
 export default function Layout() {
+    useEffect(syncCartTabs, [])
     const theme = useThemeStore((state) => state.theme)
     const catalog = useLoadCatalog()
-    const [categoryId, setCategoryId] = useState<number | null>(null)
-    const [query, setQuery] = useState("")
-    const navigate = useNavigate()
-    const pathname = useLocation({ select: (location) => location.pathname })
-
-    function onQuery(value: string): void {
-        setQuery(value)
-        if (value.trim() && pathname !== "/") {
-            void navigate({ to: "/" })
-        }
-    }
-
-    const catalogControls = { categoryId, query, onPick: setCategoryId, onQuery }
+    const home = useMatch({ from: "/", shouldThrow: false })
+    const listing = useMatch({ from: "/plp/$carouselId", shouldThrow: false })
+    const search = listing?.params.carouselId === "search-results" ? listing.search : home?.search
     const data = catalog.state.status === "success" ? catalog.state.data : null
+    const carouselId = listing?.params.carouselId
+    const carousel = data?.home.carousels.find((item) => item.id === carouselId)
+    const listingCategory = carousel
+        ? carousel.categoryId
+        : data?.categories.find((item) => item.slug === carouselId)?.id
+    const catalogControls = {
+        categoryId: search?.cat ?? listingCategory ?? null,
+        query: search?.q ?? ""
+    }
 
     return (
         <CatalogContext.Provider value={{ ...catalog, catalogControls }}>
@@ -28,6 +30,7 @@ export default function Layout() {
                 <Link
                     className="skip-link"
                     to="."
+                    search={true}
                     hash="main-content"
                     onClick={() => document.getElementById("main-content")?.focus()}
                 >
@@ -35,6 +38,15 @@ export default function Layout() {
                 </Link>
                 {data && <Header data={data} catalogControls={catalogControls} />}
                 <Outlet />
+                <Toaster
+                    toastOptions={{
+                        style: {
+                            direction: "rtl",
+                            background: "var(--color-surface)",
+                            color: "var(--color-text)"
+                        }
+                    }}
+                />
             </div>
         </CatalogContext.Provider>
     )

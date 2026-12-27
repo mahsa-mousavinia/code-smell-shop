@@ -4,6 +4,7 @@ import { getSearchCarousels } from "../../catalog/shopPageData"
 import { sortProductsByPrice } from "../../catalog/sortProductsByPrice"
 import { useCatalog } from "../../hooks/useCatalog"
 import ProductCard from "../ProductCard"
+import EmptySearch from "../EmptySearch"
 import Status from "../Status"
 
 const sortButton = "button button--secondary button--route"
@@ -13,7 +14,7 @@ export default function PlpPage() {
     const { carouselId } = useParams({ from: "/plp/$carouselId" })
     const search = useSearch({ from: "/plp/$carouselId" })
     const isSearch = carouselId === "search-results"
-    const { state, retry, catalogControls } = useCatalog()
+    const { state, retry } = useCatalog()
     const carousel = state.status === "success" ? (isSearch
         ? getSearchCarousels(state.data, search.q ?? "", search.cat ?? null)[0] ?? null
         : getCarouselById(state.data, carouselId)) : null
@@ -48,14 +49,14 @@ export default function PlpPage() {
                             </Link>
                         </nav>
                     )}
-                    <Link className={sortButton} to="/" onClick={() => catalogControls.onQuery("")}>
+                    <Link className={sortButton} to="/">
                         بازگشت به صفحه ی اصلی
                     </Link>
                 </header>
                 {state.status !== "success" && <Status state={state} onRetry={retry} />}
-                {carousel?.products.length === 0 && (
+                {carousel?.products.length === 0 && (isSearch ? <EmptySearch /> : (
                     <p className="catalog-status">کالایی در این فهرست نیست.</p>
-                )}
+                ))}
                 {visibleProducts.length > 0 && (
                     <ul className="plp-grid">
                         {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}

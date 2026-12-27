@@ -1,9 +1,11 @@
+import PlusIcon from "./icons/PlusIcon"
+import { showCartToast } from "./showCartToast"
 import type { ProductCardData } from "../types"
 import { useCartStore } from "../hooks/useCartStore"
 
 type AddToCartButtonProps = {
     product: ProductCardData
-    onAdd: (id: number) => void
+    onAdd: (id: number) => Promise<boolean>
 }
 
 export default function AddToCartButton({
@@ -14,7 +16,9 @@ export default function AddToCartButton({
         const quantity = store.cart[String(product.id)] ?? 0
         return quantity < product.stockQuantity
     })
-    const buttonText = canAdd ? "افزودن به سبد خرید" : "ناموجود"
+    const buttonText = canAdd
+        ? "افزودن به سبد خرید"
+        : product.stockQuantity <= 0 ? "ناموجود" : "حداکثر تعداد مجاز"
 
     return (
         <button
@@ -22,11 +26,13 @@ export default function AddToCartButton({
             type="button"
             disabled={!canAdd}
             aria-label={product.name + ": " + buttonText}
-            onClick={function () {
-                onAdd(product.id)
+            onClick={async function () {
+                if (await onAdd(product.id)) {
+                    showCartToast("به سبد خرید اضافه شد")
+                }
             }}
         >
-            <span aria-hidden="true">+</span>
+            {canAdd && <PlusIcon />}
             <span>{buttonText}</span>
         </button>
     )

@@ -4,13 +4,11 @@ import type { Category } from "../types"
 type CategoryMenuItemProps = {
     category: Category
     isActive: boolean
-    onPick: (id: number) => void
 }
 
 export default function CategoryMenuItem({
     category,
-    isActive,
-    onPick
+    isActive
 }: CategoryMenuItemProps) {
     return (
         <li>
@@ -18,9 +16,7 @@ export default function CategoryMenuItem({
                 className="menu-link"
                 href="#products"
                 aria-current={isActive ? "true" : undefined}
-                onClick={function () {
-                    onPick(category.id)
-                }}
+                categoryId={category.id}
             >
                 <span
                     className="menu-link__icon category-visual"

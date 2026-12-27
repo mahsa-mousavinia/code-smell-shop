@@ -1,3 +1,4 @@
+import SearchIcon from "./icons/SearchIcon"
 import { Link } from "@tanstack/react-router"
 import type { ListingSearch } from "../catalog/shopPageData"
 import type { CarouselWithProducts } from "../types"
@@ -18,7 +19,7 @@ export default function CarouselHeading({ carousel, titleId, search }: CarouselH
                 <h2 className="section__title" id={titleId}>
                     <span className="carousel-title__emoji" aria-hidden="true">
                         {carousel.id === "search-results" ? (
-                            <img src="svg/magnifying-glass.svg" alt="" width={20} height={20} />
+                            <SearchIcon size={20} />
                         ) : (
                             carousel.emoji
                         )}
