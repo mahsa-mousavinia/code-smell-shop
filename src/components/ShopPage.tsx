@@ -32,10 +32,10 @@ export default function ShopPage({
     const hash = useLocation({ select: (location) => location.hash })
 
     useLayoutEffect(() => {
-        if (hash === "products") {
+        if (hash) {
             // The router may have tried to scroll before the catalog finished loading.
-            document.getElementById("products")?.scrollIntoView({ behavior: "instant" })
-        } else if (searchText && !hash) {
+            document.getElementById(hash)?.scrollIntoView({ behavior: "instant" })
+        } else if (searchText) {
             window.scrollTo({ top: 0, behavior: "instant" })
         }
     }, [hash, searchText, categoryId])
