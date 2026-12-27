@@ -3,6 +3,7 @@ import { getFirstOrderDiscount } from "../../cart/firstOrderOffer"
 import { checkoutTotals } from "../../cart/cartRules"
 import type { Shop } from "../../types"
 import { useCartStore } from "../../hooks/useCartStore"
+import { useCheckoutDraft } from "../../hooks/useCheckoutDraft"
 
 type CheckoutFormProps = {
     subtotal: number
@@ -13,17 +14,14 @@ type CheckoutFormProps = {
 
 export default function CheckoutForm({ subtotal, shop, onComplete, orderError }: CheckoutFormProps) {
     const hasOrdered = useCartStore((store) => store.hasOrdered)
-    const [code, setCode] = useState("")
-    const [checked, setChecked] = useState(false)
+    const { name, mobile, address, code, checked } = useCheckoutDraft()
+    const updateDraft = useCheckoutDraft.setState
     const { amount, error } = checked
         ? getFirstOrderDiscount(code, subtotal, hasOrdered)
         : { amount: 0, error: "" }
     const { delivery, total } = checkoutTotals(subtotal, amount, shop)
     const price = (value: number) => value.toLocaleString("fa-IR") + " " + shop.currency
     const codeRef = useRef<HTMLInputElement>(null)
-    const [name, setName] = useState("")
-    const [mobile, setMobile] = useState("")
-    const [address, setAddress] = useState("")
     const [submitted, setSubmitted] = useState(false)
     const nameRef = useRef<HTMLInputElement>(null)
     const mobileRef = useRef<HTMLInputElement>(null)
@@ -43,7 +41,7 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
         } else if (addressError) {
             addressRef.current?.focus()
         } else if (code.trim() && (!checked || error)) {
-            setChecked(true)
+            updateDraft({ checked: true })
             codeRef.current?.focus()
         } else {
             void onComplete(amount)
@@ -55,7 +53,7 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
             <label htmlFor="checkout-name">نام و نام خانوادگی <span className="checkout-required" aria-hidden="true">*</span></label>
             <input
                 id="checkout-name" ref={nameRef} autoComplete="name" placeholder="نام کامل را وارد کنید" required
-                value={name} onChange={(event) => setName(event.target.value)}
+                value={name} onChange={(event) => updateDraft({ name: event.target.value })}
                 aria-invalid={submitted && nameError !== ""}
                 aria-describedby={submitted && nameError ? "checkout-name-error" : undefined}
             />
@@ -63,7 +61,7 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
             <label htmlFor="checkout-mobile">شماره موبایل <span className="checkout-required" aria-hidden="true">*</span></label>
             <input
                 id="checkout-mobile" type="tel" ref={mobileRef} autoComplete="tel-national" dir="ltr" placeholder="09xxxxxxxxx" required
-                value={mobile} onChange={(event) => setMobile(event.target.value)}
+                value={mobile} onChange={(event) => updateDraft({ mobile: event.target.value })}
                 aria-invalid={submitted && mobileError !== ""}
                 aria-describedby={submitted && mobileError ? "checkout-mobile-error" : undefined}
             />
@@ -71,7 +69,7 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
             <label htmlFor="checkout-address">نشانی <span className="checkout-required" aria-hidden="true">*</span></label>
             <textarea
                 id="checkout-address" ref={addressRef} autoComplete="street-address" rows={3} placeholder="شهر، خیابان، کوچه و پلاک" required
-                value={address} onChange={(event) => setAddress(event.target.value)}
+                value={address} onChange={(event) => updateDraft({ address: event.target.value })}
                 aria-invalid={submitted && addressError !== ""}
                 aria-describedby={submitted && addressError ? "checkout-address-error" : undefined}
             />
@@ -83,13 +81,12 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
                     value={code} readOnly={amount > 0} aria-invalid={Boolean(error)}
                     aria-describedby="checkout-feedback"
                     onChange={(event) => {
-                        setCode(event.target.value)
-                        setChecked(false)
+                        updateDraft({ code: event.target.value, checked: false })
                     }}
                     onKeyDown={(event) => {
                         if (event.key === "Enter") {
                             event.preventDefault()
-                            if (code.trim()) setChecked(true)
+                            if (code.trim()) updateDraft({ checked: true })
                         }
                     }}
                 />
@@ -98,11 +95,10 @@ export default function CheckoutForm({ subtotal, shop, onComplete, orderError }:
                     disabled={!code.trim()}
                     onClick={() => {
                         if (checked) {
-                            setCode("")
-                            setChecked(false)
+                            updateDraft({ code: "", checked: false })
                             codeRef.current?.focus()
                         } else {
-                            setChecked(true)
+                            updateDraft({ checked: true })
                         }
                     }}
                 >

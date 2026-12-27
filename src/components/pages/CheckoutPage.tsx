@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { cartRows, cartTotal, hasStockIssue } from "../../cart/cartRules"
 import { useCartStore } from "../../hooks/useCartStore"
+import { useCheckoutDraft } from "../../hooks/useCheckoutDraft"
 import { useCatalog } from "../../hooks/useCatalog"
 import Status from "../Status"
 import { showCartToast } from "../showCartToast"
@@ -24,6 +25,7 @@ export default function CheckoutPage() {
             setOrderError("سبد خرید یا شرایط تخفیف تغییر کرده است. مبلغ را دوباره بررسی کنید.")
             return
         }
+        useCheckoutDraft.setState(useCheckoutDraft.getInitialState())
         await navigate({ to: "/", replace: true })
         showCartToast("ثبت سفارش با موفقیت انجام شد")
     }
