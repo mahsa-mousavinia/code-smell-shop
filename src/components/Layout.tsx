@@ -13,8 +13,16 @@ export default function Layout() {
     const home = useMatch({ from: "/", shouldThrow: false })
     const listing = useMatch({ from: "/plp/$carouselId", shouldThrow: false })
     const search = listing?.params.carouselId === "search-results" ? listing.search : home?.search
-    const catalogControls = { categoryId: search?.cat ?? null, query: search?.q ?? "" }
     const data = catalog.state.status === "success" ? catalog.state.data : null
+    const carouselId = listing?.params.carouselId
+    const carousel = data?.home.carousels.find((item) => item.id === carouselId)
+    const listingCategory = carousel
+        ? carousel.categoryId
+        : data?.categories.find((item) => item.slug === carouselId)?.id
+    const catalogControls = {
+        categoryId: search?.cat ?? listingCategory ?? null,
+        query: search?.q ?? ""
+    }
 
     return (
         <CatalogContext.Provider value={{ ...catalog, catalogControls }}>
